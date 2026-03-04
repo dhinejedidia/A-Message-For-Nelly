@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Nelly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505; /* Deep Black */
+            --text-color: #fce7f3; /* Soft Pinkish White */
+            --accent-pink: #ec4899; /* Neon Pink */
+            --accent-blue: #3b82f6; /* Bright Blue */
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            /* Dark gradient: Black to deep midnight blue to dark plum */
+            background: linear-gradient(135deg, #050505 0%, #081229 50%, #170914 100%);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            user-select: none;
+        }
+
+        /* Tyler the Creator bold IGOR style font */
+        .font-bold-display {
+            font-family: 'Archivo Black', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: -0.05em;
+            line-height: 0.9;
+        }
+
+        /* Film grain effect */
+        .grain::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.06; /* Slightly heavier grain for the dark theme */
+            z-index: 50;
+        }
+
+        /* Starry Canvas */
+        #stars-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Layouts */
+        .content-layer {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'Archivo Black', sans-serif;
+            text-transform: uppercase;
+            padding: 1rem 3rem;
+            font-size: 1.5rem;
+            border: 4px solid var(--accent-pink);
+            border-radius: 12px; /* Soft rounded corners */
+            transition: transform 0.1s, background-color 0.2s, color 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        #btn-no {
+            background-color: var(--accent-pink);
+            color: #ffffff;
+            box-shadow: 0 4px 14px 0 rgba(236, 72, 153, 0.4);
+            /* Added smooth sliding transitions for left and top */
+            transition: left 0.4s cubic-bezier(0.25, 1, 0.5, 1), top 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.1s;
+        }
+
+        /* Floating Hearts Animation */
+        .heart {
+            position: absolute;
+            bottom: -10vh;
+            font-size: 2rem;
+            animation: floatUp linear forwards;
+            color: white;
+            z-index: 5;
+            /* Removed grayscale to allow colors to shine */
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) scale(1.5) rotate(360deg); opacity: 0; }
+        }
+
+        /* Pixelated aesthetic */
+        .pixelated {
+            image-rendering: pixelated;
+        }
+
+        /* Badge */
+        .tyler-badge {
+            position: absolute;
+            bottom: 2rem;
+            left: 2rem;
+            border: 2px solid var(--accent-blue);
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        /* Intro Overlay */
+        #intro-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, #050505 0%, #081229 50%, #170914 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+            cursor: pointer;
+        }
+
+        /* Popup Animations */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .popup-msg {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+    </style>
+</head>
+<body class="grain">
+
+    <!-- INTRO SCREEN (To bypass browser audio autoplay restrictions) -->
+    <div id="intro-screen">
+        <p class="font-bold-display text-3xl md:text-5xl mb-4 text-center px-4 animate-pulse text-pink-500">A MESSAGE FOR NELLY</p>
+        <p class="text-sm md:text-base opacity-70 tracking-widest text-blue-400">[ CLICK ANYWHERE TO OPEN ]</p>
+    </div>
+
+    <!-- Starfield Background -->
+    <canvas id="stars-canvas"></canvas>
+
+    <!-- PROPOSAL SCREEN -->
+    <div id="proposal-screen" class="content-layer px-4 text-center">
+        
+        <p class="text-xl md:text-2xl mb-2 italic text-blue-400">For Nelly,</p>
+        <h1 class="font-bold-display text-6xl md:text-8xl lg:text-9xl mb-6 text-pink-500">
+            BE MINE <br>
+            <span class="text-transparent" style="-webkit-text-stroke: 2px #3b82f6;">FOREVER?</span>
+        </h1>
+
+        <!-- Moved and Highlighted Timer Box -->
+        <div class="mb-10 p-4 border-2 border-pink-500 bg-black/40 rounded-xl max-w-lg mx-auto w-full backdrop-blur-md shadow-lg shadow-pink-500/20">
+            <p class="text-lg md:text-xl font-bold tracking-wide text-gray-200">
+                IF NO RESPONSE IS MADE IN <br>
+                <span id="timer" class="text-5xl md:text-6xl font-bold-display block my-2 text-blue-500">20.00</span> 
+                <span class="text-sm md:text-base">SECONDS, IT MEANS YES.</span>
+            </p>
+        </div>
+
+        <!-- Changed from flex-col to flex-row so they are always side-by-side -->
+        <div class="flex flex-row gap-4 sm:gap-12 items-center justify-center mb-12 h-24">
+            <button id="btn-no" class="btn relative z-20">NO</button>
+        </div>
+    </div>
+
+    <!-- SUCCESS SCREEN (Hidden initially) -->
+    <div id="success-screen" class="content-layer hidden px-4 text-center">
+        <!-- Pink Heart Emoji -->
+        <div class="mb-8 animate-bounce text-8xl md:text-9xl">
+            💖
+        </div>
+        
+        <h1 class="font-bold-display text-5xl md:text-8xl mb-4 text-transparent" style="-webkit-text-stroke: 2px #ec4899;">
+            SHE SAID YES!
+        </h1>
+        <p class="text-xl md:text-3xl lg:text-4xl mt-4 border-b-4 border-pink-500 pb-2 tracking-widest min-h-[3rem] md:min-h-[4rem] text-pink-400">
+            <span id="typewriter-text"></span><span class="animate-pulse font-bold text-blue-500">|</span>
+        </p>
+        
+        <div class="tyler-badge border-blue-500 text-blue-400 bg-black/50 backdrop-blur-sm">
+            <p class="font-bold-display">A LOVE STORY</p>
+            <p>DIRECTED BY GODVI</p>
+        </div>
+    </div>
+
+    <!-- Popup Container for Messages -->
+    <div id="popup-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-3 pointer-events-none items-end"></div>
+
+    <!-- Hidden YouTube Player for Background Music -->
+    <div id="youtube-player" class="hidden"></div>
+
+    <script>
+        // --- MUSIC LOGIC (Tyler, The Creator - See You Again) ---
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        let isVideoReady = false;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                videoId: 'TGgcC5xg9YI', // "See You Again" Video ID
+                playerVars: {
+                    'autoplay': 0, // We will trigger it manually when she says YES
+                    'controls': 0,
+                    'showinfo': 0,
+                    'modestbranding': 1,
+                    'loop': 1,
+                    'playlist': 'TGgcC5xg9YI'
+                },
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            isVideoReady = true;
+        }
+
+        // --- INTRO SCREEN LOGIC ---
+        const introScreen = document.getElementById('intro-screen');
+        introScreen.addEventListener('click', () => {
+            // Fade out intro
+            introScreen.style.opacity = '0';
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+            }, 500);
+
+            // Start the proposal countdown
+            startTimer();
+        });
+
+
+        // --- STARFIELD CANVAS LOGIC ---
+        const canvas = document.getElementById('stars-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars;
+
+        function initStars() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            stars = [];
+            const numStars = Math.floor((width * height) / 1200); 
+            for (let i = 0; i < numStars; i++) {
+                const rand = Math.random();
+                // 30% Neon Pink, 40% Bright Blue, 30% White Stars
+                let color = '#ffffff';
+                if (rand > 0.7) color = '#ec4899'; 
+                else if (rand > 0.3) color = '#3b82f6';
+
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: color !== '#ffffff' ? Math.random() * 2.5 + 1 : Math.random() * 1.5,
+                    vx: Math.random() * 0.5 - 0.25,
+                    vy: Math.random() * 0.5 - 0.25,
+                    color: color, 
+                    pulsePhase: color !== '#ffffff' ? Math.random() * Math.PI * 2 : 0, // Used for animation
+                    pulseSpeed: color !== '#ffffff' ? Math.random() * 0.05 + 0.02 : 0
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+            stars.forEach(star => {
+                ctx.beginPath();
+                
+                let currentRadius = star.radius;
+                if (star.color !== '#f4f4f0') {
+                    // Animate navy stars to twinkle/pulse in size
+                    star.pulsePhase += star.pulseSpeed;
+                    currentRadius = star.radius + Math.sin(star.pulsePhase) * 1.5;
+                    if (currentRadius < 0.5) currentRadius = 0.5; // Prevent negative/zero radius
+                    
+                    // Add a soft glow effect to the navy blue stars
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = star.color;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.fillStyle = star.color;
+                ctx.arc(star.x, star.y, currentRadius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Move stars
+                star.x += star.vx;
+                star.y += star.vy;
+                
+                // Wrap around edges
+                if (star.x < 0) star.x = width;
+                if (star.x > width) star.x = 0;
+                if (star.y < 0) star.y = height;
+                if (star.y > height) star.y = 0;
+            });
+            
+            // Reset shadow so it doesn't affect other things
+            ctx.shadowBlur = 0;
+            
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', initStars);
+        initStars();
+        drawStars();
+
+        // --- PROPOSAL LOGIC ---
+        let timeLeft = 20.00;
+        let timerInterval;
+        let isAnswered = false;
+        let isEvading = false;
+
+        const timerEl = document.getElementById('timer');
+        const proposalScreen = document.getElementById('proposal-screen');
+        const successScreen = document.getElementById('success-screen');
+        const btnNo = document.getElementById('btn-no');
+
+        // Countdown Timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (isAnswered) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                
+                timeLeft -= 0.01;
+                timerEl.innerText = timeLeft.toFixed(2);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.innerText = "0.00";
+                    triggerYes();
+                }
+            }, 10);
+        }
+
+        // Smooth Evasive 'NO' Button Tracking Cursor
+        function evadeCursor(x, y) {
+            if (isAnswered) return;
+            
+            const rect = btnNo.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+
+            // Calculate distance between cursor and center of the NO button
+            const dist = Math.hypot(x - btnCenterX, y - btnCenterY);
+
+            // If cursor gets within 150 pixels, smoothly slide away
+            if (dist < 150) {
+                if (!isEvading) {
+                    // Lock to fixed position the first time it moves so it breaks out of the layout
+                    btnNo.style.left = `${rect.left}px`;
+                    btnNo.style.top = `${rect.top}px`;
+                    btnNo.style.position = 'fixed';
+                    btnNo.style.margin = '0';
+                    isEvading = true;
+                    // Force a reflow so the transition animation registers
+                    void btnNo.offsetWidth;
+                }
+
+                const btnWidth = btnNo.offsetWidth;
+                const btnHeight = btnNo.offsetHeight;
+                const maxX = window.innerWidth - btnWidth - 20;
+                const maxY = window.innerHeight - btnHeight - 20;
+
+                let newX, newY, newDist;
+                let attempts = 0;
+                
+                // Pick a new random spot that is sufficiently far from the cursor
+                do {
+                    newX = Math.max(20, Math.random() * maxX);
+                    newY = Math.max(20, Math.random() * maxY);
+                    newDist = Math.hypot(x - (newX + btnWidth/2), y - (newY + btnHeight/2));
+                    attempts++;
+                } while (newDist < 200 && attempts < 10);
+
+                btnNo.style.left = `${newX}px`;
+                btnNo.style.top = `${newY}px`;
+            }
+        }
+
+        // Track mouse and touch movements
+        document.addEventListener('mousemove', (e) => evadeCursor(e.clientX, e.clientY));
+        document.addEventListener('touchmove', (e) => {
+            if(e.touches.length > 0) {
+                evadeCursor(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        });
+
+        // --- POPUP MESSAGES LOGIC ---
+        const popupMessages = [
+            "AWWWWN I KNEW IT!!!!",
+            "LOML💖",
+            "MY FOREVER",
+            "I love you so much 😘"
+        ];
+
+        // Setup Audio Context for the Pop Sound
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playPopSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            // Create a short, pleasant "bloop" or "pop" sound
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function showPopups() {
+            const container = document.getElementById('popup-container');
+            popupMessages.forEach((msg, index) => {
+                setTimeout(() => {
+                    playPopSound();
+                    const popup = document.createElement('div');
+                    // Styling: Dark background, Pink text, Pink shadow, Blue border
+                    popup.className = 'popup-msg bg-[#0f0f1a] text-pink-400 px-4 py-2 rounded-lg shadow-[0_4px_20px_rgba(236,72,153,0.3)] border-2 border-blue-500 font-bold-display text-sm md:text-base pointer-events-auto transition-transform duration-300 hover:scale-125 origin-bottom-right';
+                    popup.innerText = msg;
+                    container.appendChild(popup);
+                }, 1000 + (index * 1200)); // First message 1 sec after saying yes, then space out by 1.2s
+            });
+        }
+
+        // Trigger Success
+        function triggerYes() {
+            isAnswered = true;
+            proposalScreen.classList.add('hidden');
+            successScreen.classList.remove('hidden');
+            generateHearts();
+            showPopups();
+
+            // Play the Tyler, The Creator song when she says YES
+            if (isVideoReady && typeof player.playVideo === 'function') {
+                player.playVideo();
+            }
+
+            // Typewriter animation for "NELLY & GODVI FOREVERRRRRRR"
+            setTimeout(() => {
+                const textElement = document.getElementById('typewriter-text');
+                const fullText = "NELLY & GODVI FOREVERRRRRRR";
+                let charIndex = 0;
+                
+                function typeNextChar() {
+                    if (charIndex < fullText.length) {
+                        textElement.innerText += fullText.charAt(charIndex);
+                        charIndex++;
+                        // Randomize typing speed slightly for a realistic typewriter feel
+                        const typingSpeed = Math.random() * 100 + 50; 
+                        setTimeout(typeNextChar, typingSpeed);
+                    }
+                }
+                typeNextChar();
+            }, 800); // Start typing slightly after the screen appears
+        }
+
+        // Hearts Particle Generator
+        function createHeart() {
+            const heart = document.createElement('div');
+            // Using a mix of pink, blue, black, and sparkling emojis
+            const hearts = ['💖', '💙', '🖤', '✨']; 
+            heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.className = 'heart';
+            heart.style.left = `${Math.random() * 100}vw`;
+            heart.style.animationDuration = `${Math.random() * 3 + 4}s`; // 4 to 7 seconds
+            heart.style.fontSize = `${Math.random() * 2 + 1}rem`;
+            document.body.appendChild(heart);
+
+            // Clean up DOM
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        function generateHearts() {
+            // Initial burst
+            for(let i=0; i<30; i++) {
+                setTimeout(createHeart, Math.random() * 1000);
+            }
+            // Continuous floaters
+            setInterval(createHeart, 300);
+        }
+
+        // NOTE: startTimer() is now called by the introScreen click event!
+
+    </script>
+</body>
+</html>
